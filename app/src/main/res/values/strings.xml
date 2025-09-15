@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2024 Jules
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS-IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+-->
+<resources>
+    <string name="app_name">SecureSnap</string>
+
+    <!-- Main Screen -->
+    <string name="main_title">SecureSnap Dashboard</string>
+    <string name="service_status_label">Service Status:</string>
+    <string name="service_enabled">Enabled</string>
+    <string name="service_disabled">Disabled</string>
+    <string name="no_events_captured">No intruder events have been recorded yet.</string>
+    <string name="events_list_title">Capture Events</string>
+    <string name="go_to_settings">Settings</string>
+
+    <!-- Event Details -->
+    <string name="event_detail_title">Event Details</string>
+    <string name="event_captured_at">Captured at: %s</string>
+    <string name="event_location">Location: %s</string>
+    <string name="event_location_not_available">Location not available</string>
+    <string name="event_battery_level">Battery Level: %d%%</string>
+    <string name="event_network_status">Network: %s</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_category_general">General</string>
+    <string name="settings_enable_service_title">Enable SecureSnap</string>
+    <string name="settings_enable_service_summary">Enable or disable intruder detection.</string>
+    <string name="settings_test_capture_title">Test Capture</string>
+    <string name="settings_test_capture_summary">Simulate an event to test your setup.</string>
+    <string name="settings_test_capture_toast">Test event triggered. Check your configured alert channels.</string>
+
+    <string name="settings_category_capture">Capture Settings</string>
+    <string name="settings_camera_selector_title">Camera</string>
+    <string name="settings_camera_selector_summary">Choose which camera to use for capture.</string>
+    <string name="settings_photo_count_title">Number of Photos</string>
+    <string name="settings_photo_count_summary">How many photos to take per event.</string>
+
+    <string name="settings_category_storage">Storage</string>
+    <string name="settings_auto_delete_title">Auto-delete Events</string>
+    <string name="settings_auto_delete_summary">Automatically delete old events from the device.</string>
+
+    <string name="settings_category_alerts">Alert Channels</string>
+    <string name="settings_email_alert_title">Enable Email Alerts</string>
+    <string name="settings_email_alert_summary">Send an email when an intruder is detected.</string>
+    <string name="settings_smtp_host_title">SMTP Host</string>
+    <string name="settings_smtp_port_title">SMTP Port</string>
+    <string name="settings_smtp_user_title">SMTP Username (Email)</string>
+    <string name="settings_smtp_password_title">SMTP Password</string>
+    <string name="settings_smtp_recipient_title">Recipient Email</string>
+    <string name="settings_smtp_recipient_summary">The address to send alert emails to.</string>
+
+    <string name="settings_category_advanced">Advanced</string>
+    <string name="settings_stealth_mode_title">Stealth Mode (Experimental)</string>
+    <string name="settings_stealth_mode_summary">Attempt to hide the app icon from the launcher. May not work on all devices. Requires a device restart.</string>
+    <string name="settings_stealth_mode_warning">Enabling Stealth Mode may make it difficult to open the app. To open it again, you may need to dial a secret code (not yet implemented) or find it in your phone\'s settings. Are you sure?</string>
+
+    <!-- Permissions -->
+    <string name="permission_camera_title">Camera Permission</string>
+    <string name="permission_camera_rationale">SecureSnap needs camera access to capture a photo of the intruder upon a failed unlock attempt. This is a core feature of the app.</string>
+    <string name="permission_location_title">Location Permission</string>
+    <string name="permission_location_rationale">SecureSnap uses location access to record where the device was during a failed unlock attempt. This information is included in the alert to help you track your device.</string>
+    <string name="permission_notifications_title">Notification Permission</string>
+    <string name="permission_notifications_rationale">This permission is required to show you important status updates and alerts from SecureSnap, especially when a background task is running.</string>
+    <string name="permission_denied">Permission denied. Some features may not work correctly.</string>
+    <string name="permission_button_grant">Grant</string>
+    <string name="permission_button_deny">Deny</string>
+
+    <!-- Device Admin -->
+    <string name="device_admin_label">SecureSnap Security</string>
+    <string name="device_admin_description">Activates SecureSnap to monitor for incorrect unlock attempts. This is required for the app to function. Note: On modern Android, detection might be limited.</string>
+    <string name="device_admin_activation_title">Activate Device Admin</string>
+    <string name="device_admin_activation_message">To protect your device, SecureSnap needs Device Administrator permission. This allows the app to monitor for failed unlock attempts. Please activate it to continue.</string>
+    <string name="device_admin_deactivation_message">To uninstall SecureSnap, you must first deactivate its Device Administrator privileges from your phone\'s Settings > Security > Device Admin Apps.</string>
+    <string name="action_activate">Activate</string>
+    <string name="action_deactivate">Deactivate</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Intruder Alerts</string>
+    <string name="notification_channel_description">Notifications for intruder detection events.</string>
+    <string name="intruder_alert_title">Intruder Detected!</string>
+    <string name="intruder_alert_text">SecureSnap captured an event at %s.</string>
+
+    <!-- General -->
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_yes">Yes</string>
+    <string name="dialog_no">No</string>
+
+</resources>

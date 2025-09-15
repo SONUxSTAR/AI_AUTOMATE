@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2024 Jules
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS-IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+-->
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        app:key="category_general"
+        app:title="@string/settings_category_general">
+
+        <SwitchPreferenceCompat
+            app:key="pref_service_enabled"
+            app:title="@string/settings_enable_service_title"
+            app:summary="@string/settings_enable_service_summary"
+            app:defaultValue="false" />
+
+        <Preference
+            app:key="pref_test_capture"
+            app:title="@string/settings_test_capture_title"
+            app:summary="@string/settings_test_capture_summary" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="category_capture"
+        app:title="@string/settings_category_capture">
+
+        <ListPreference
+            app:key="pref_camera_selector"
+            app:title="@string/settings_camera_selector_title"
+            app:summary="%s"
+            app:entries="@array/camera_options_entries"
+            app:entryValues="@array/camera_options_values"
+            app:defaultValue="FRONT" />
+
+        <EditTextPreference
+            app:key="pref_photo_count"
+            app:title="@string/settings_photo_count_title"
+            app:summary="@string/settings_photo_count_summary"
+            app:dialogMessage="Enter number of photos to capture (1-5)"
+            android:inputType="number"
+            app:defaultValue="1" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="category_alerts"
+        app:title="@string/settings_category_alerts">
+
+        <SwitchPreferenceCompat
+            app:key="pref_email_alert_enabled"
+            app:title="@string/settings_email_alert_title"
+            app:summary="@string/settings_email_alert_summary"
+            app:defaultValue="false" />
+
+        <EditTextPreference
+            app:key="pref_smtp_host"
+            app:title="@string/settings_smtp_host_title"
+            app:dependency="pref_email_alert_enabled" />
+
+        <EditTextPreference
+            app:key="pref_smtp_port"
+            app:title="@string/settings_smtp_port_title"
+            app:dependency="pref_email_alert_enabled"
+            android:inputType="number" />
+
+        <EditTextPreference
+            app:key="pref_smtp_user"
+            app:title="@string/settings_smtp_user_title"
+            app:dependency="pref_email_alert_enabled" />
+
+        <EditTextPreference
+            app:key="pref_smtp_password"
+            app:title="@string/settings_smtp_password_title"
+            app:dependency="pref_email_alert_enabled"
+            android:inputType="textPassword" />
+
+        <EditTextPreference
+            app:key="pref_recipient_email"
+            app:title="@string/settings_smtp_recipient_title"
+            app:summary="@string/settings_smtp_recipient_summary"
+            app:dependency="pref_email_alert_enabled" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="category_advanced"
+        app:title="@string/settings_category_advanced">
+
+        <SwitchPreferenceCompat
+            app:key="pref_stealth_mode"
+            app:title="@string/settings_stealth_mode_title"
+            app:summary="@string/settings_stealth_mode_summary"
+            app:defaultValue="false" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>
