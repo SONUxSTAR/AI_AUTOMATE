@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+    This configuration allows the app to connect to SMTP servers that might use
+    self-signed certificates. This is common for private mail servers.
+    For production apps submitted to Google Play, you should be very careful
+    with this and ideally restrict it to specific domains.
+    -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <!-- Trust preinstalled CAs -->
+            <certificates src="system" />
+            <!-- Trust user-added CAs -->
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

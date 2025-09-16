@@ -1,176 +1,113 @@
-# SecureSnap - Anti-Theft & Intruder Capture
+# SecureSnap - Android Intruder Capture App
 
-SecureSnap is a from-scratch, original Android application designed to enhance device security by capturing information about unauthorized access attempts. When a wrong PIN, password, or pattern is entered, SecureSnap silently takes a photo, records the location, and sends you an alert.
+SecureSnap is a modern, open-source Android application designed to enhance the security of your device. Inspired by apps like CrookCatcher, it is built from scratch with Kotlin, Jetpack components, and a focus on privacy and modern Android practices. When a failed unlock attempt is detected, SecureSnap silently captures a photo, gathers device metadata, and sends you an alert.
 
-This project was built to demonstrate modern Android development practices, including Kotlin, Jetpack components (ViewModel, WorkManager, Room, CameraX), and a clean, modular architecture.
+## ✨ Features
 
-## Features
+-   **Intruder Detection**: Uses the Device Administrator API to detect failed PIN/password/pattern unlock attempts.
+-   **Modern Android Fallback**: Includes an optional, in-app lock screen trigger for devices (Android 10+) where system-level detection is restricted.
+-   **Silent Capture**: Takes a photo using the front or back camera without any sound or visible indicator.
+-   **Rich Data Logging**: Records timestamp, approximate GPS location, battery level, and network status for each event.
+-   **Secure Local Storage**: All captured photos are encrypted on-device using the Android Keystore system. Event metadata is stored in a local Room database.
+-   **Email Alerts**: Sends a detailed email alert with the captured photo as an attachment via a user-configured SMTP server.
+-   **High Configurability**: An extensive settings screen to enable/disable the app, configure triggers, set data retention policies, and manage alert channels.
+-   **Stealth Mode**: Option to hide the app icon from the launcher. The app can then be opened by dialing a secret code (`##1234##`).
+-   **Privacy Focused**: Comes with a clear privacy policy. All data is stored locally and sent only to services you configure.
 
--   **Intruder Detection**: Detects failed unlock attempts using the Device Administrator API.
--   **Silent Capture**: On a failed attempt, silently captures a photo from the front-facing camera.
--   **Rich Data Collection**: Records a timestamp, approximate GPS location (if permitted), device battery level, and network status for each event.
--   **Local Storage**: All captured events (photo + metadata) are stored securely in the app's private storage and logged in a local Room database.
--   **Email Alerts**: Can be configured to send an immediate email alert with the event details and the captured photo as an attachment.
--   **Secure Configuration**: All sensitive information, such as your email password for SMTP, is encrypted and stored securely on-device using the Android Keystore system.
--   **Event History**: Browse all captured events directly within the app.
--   **Stealth Mode**: An experimental feature to hide the app's icon from the launcher for discretion.
+## 🛠️ Tech Stack & Architecture
 
----
+-   **Language**: 100% [Kotlin](https://kotlinlang.org/)
+-   **Architecture**: MVVM (Model-View-ViewModel) with a modular structure (UI, Data, Domain, Services).
+-   **Core**: [Jetpack](https://developer.android.com/jetpack) components:
+    -   **UI**: [View Binding](https://developer.android.com/topic/libraries/view-binding), [Navigation Component](https://developer.android.com/guide/navigation), [ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel), [LiveData](https://developer.android.com/topic/libraries/architecture/livedata) & [StateFlow](https://developer.android.com/kotlin/flow/stateflow-and-sharedflow).
+    -   **Data**: [Room](https://developer.android.com/training/data-storage/room) for local database, [EncryptedFile](https://developer.android.com/reference/androidx/security/crypto/EncryptedFile) for secure photo storage.
+    -   **Background Processing**: [WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager) for reliable, battery-efficient background tasks.
+-   **Camera**: [CameraX](https://developer.android.com/training/camerax) (Note: see `TODO.md` regarding background limitations).
+-   **Networking**: [JavaMail API for Android](https://javaee.github.io/javamail/) for sending SMTP alerts.
 
-## Screenshot
-
-Here is a sample of the event detail screen, showing a captured photo and the associated metadata.
-
-```xml
-<!-- This is a mock XML layout representing a screenshot -->
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_height="300dp"
-            android:background="#CCCCCC"
-            android:scaleType="center"
-            android:src="@drawable/ic_placeholder_logo" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Timestamp"
-            android:textAppearance="?attr/textAppearanceSubtitle1" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="September 14, 2025 at 11:17 PM" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Location"
-            android:textAppearance="?attr/textAppearanceSubtitle1" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Lat: 37.422, Lon: -122.084" />
-
-    </LinearLayout>
-</ScrollView>
-```
-
----
-
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 
--   Android Studio Iguana | 2023.2.1 or newer
--   Android SDK 34
+-   Android Studio (latest stable version)
+-   Android SDK (API 34+)
 -   An Android device or emulator running API 23+
 
-### Building the Project
+### Build and Run
 
-1.  Clone the repository:
+1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/your-username/securesnap.git
+    git clone <repository-url>
     ```
-2.  Open the project in Android Studio.
-3.  Let Gradle sync the dependencies.
-4.  Build the debug version of the app using the command line:
+2.  **Open in Android Studio:**
+    Open the cloned project directory in Android Studio. Gradle will automatically sync and download the necessary dependencies.
+
+3.  **Build the APK:**
+    You can build the debug APK directly from the command line:
     ```bash
     ./gradlew assembleDebug
     ```
-    Or, use the "Build" menu in Android Studio.
+    The APK will be located in `app/build/outputs/apk/debug/`.
 
-### Installing and Running
+4.  **Run the app:**
+    Use Android Studio to run the app on a connected device or emulator.
 
-1.  Connect an Android device or start an emulator.
-2.  Run the app from Android Studio.
-3.  The app will install and launch.
+### Testing on an Emulator
 
----
+1.  **Set a Lock Screen**: In the emulator's settings (`Settings -> Security`), set up a PIN, password, or pattern.
+2.  **Launch the App**: Run the app and complete the onboarding flow, granting all permissions and activating the Device Administrator.
+3.  **Configure SMTP**: Go to Settings -> Email (SMTP) Settings and configure a valid SMTP server (see below).
+4.  **Test Detection**: Lock the emulator screen. Enter the wrong PIN/password. The `CaptureWorker` will be triggered. Check the app's "Events Log" to see the new entry. An email alert should be sent shortly after.
 
-## Configuration
+## ⚙️ Configuration
 
-### 1. Initial Setup & Permissions
+### SMTP Email Alerts
 
-On the first run, the app will be disabled. To enable it:
+To receive email alerts, you must configure an SMTP server.
 
-1.  Go to the app's **Settings** screen (top-right menu).
-2.  Tap the **"Enable SecureSnap"** switch.
-3.  You will be taken to a system screen to activate **Device Administrator** permission. This is required for the app to monitor login attempts. Tap **"Activate"**.
-4.  Grant any other runtime permissions the app requests (Camera, Location).
+**Example for Gmail:**
 
-**IMPORTANT NOTE ON MODERN ANDROID:** The ability for apps to detect failed PIN/pattern/password attempts has been heavily restricted since Android 10 for privacy reasons. While SecureSnap implements the official `DeviceAdminReceiver` API, its `onPasswordFailed()` callback may not trigger reliably on all modern devices or with all screen lock types. For guaranteed functionality on older devices it should work as expected. The `TODO.md` file contains suggestions for alternative trigger mechanisms for modern Android.
+1.  **Generate an App Password**: Due to modern security standards, you cannot use your regular Google password. You must generate an "App Password" for SecureSnap.
+    -   Go to your Google Account settings: [https://myaccount.google.com/](https://myaccount.google.com/)
+    -   Navigate to `Security -> 2-Step Verification` (you must have this enabled).
+    -   At the bottom, click on `App passwords`.
+    -   Select "Mail" for the app and "Other (Custom name)" for the device. Name it "SecureSnap" and click `Generate`.
+    -   Copy the 16-character password. This is what you will use in the app.
 
-### 2. Setting Up Email Alerts
+2.  **Enter Settings in SecureSnap:**
+    -   **SMTP Host**: `smtp.gmail.com`
+    -   **Port**: `465` (for SSL) or `587` (for TLS)
+    -   **Username**: Your full Gmail address (e.g., `youremail@gmail.com`).
+    -   **Password**: The 16-character App Password you just generated.
+    -   **Recipient Email**: The email address where you want to receive alerts.
 
-To receive email alerts, you must configure your SMTP server settings.
+### App-level Lock Screen (Android 10+ Fallback)
 
-1.  Go to **Settings -> Alert Channels**.
-2.  Enable the **"Enable Email Alerts"** switch.
-3.  Fill in the following details for your email provider:
-    -   **SMTP Host**: e.g., `smtp.gmail.com`
-    -   **SMTP Port**: e.g., `587` (for TLS) or `465` (for SSL)
-    -   **SMTP Username**: Your full email address (e.g., `you@gmail.com`)
-    -   **SMTP Password**: Your email password or an **app-specific password**.
-        -   **Gmail Users**: You MUST generate an "App Password" from your Google Account security settings. Your regular password will not work due to Google's security policies.
-    -   **Recipient Email**: The email address where you want to receive the alerts.
+On Android 10 and newer, Google has restricted the ability for apps to detect failed unlock attempts from the system lock screen. SecureSnap provides a reliable fallback method.
 
-Your password is encrypted and stored securely in the Android Keystore.
+-   **How to enable**: Go to `Settings -> Trigger Configuration` and enable the "Use App-level Lock" switch.
+-   **How it works**: When this is enabled, opening the SecureSnap app itself will first present you with a PIN entry screen. A failed attempt on *this* screen will trigger a capture. This ensures the app remains functional even with modern Android restrictions.
 
-### 3. (Optional) Firebase Integration
+### Optional: Firebase Integration
 
-The project is structured to support Firebase alerts as an optional module.
+This project is set up to easily add Firebase for cloud-based alerts (push notifications) and storage.
 
 1.  Go to the [Firebase Console](https://console.firebase.google.com/) and create a new Android project.
-2.  Download the `google-services.json` file.
-3.  Place the `google-services.json` file in the `app/` directory of this project.
-4.  Uncomment the line `include(":features:firebase-alerter")` in your `settings.gradle.kts` file.
-5.  Sync the project with Gradle.
-6.  The Firebase alert channel can now be implemented in the new module.
+2.  Register the app with the package name `com.securesnap`.
+3.  Download the `google-services.json` file.
+4.  Place the `google-services.json` file in the `app/` directory of this project.
+5.  Uncomment the Firebase dependencies in `app/build.gradle.kts` and the placeholder code in the relevant classes (e.g., `CaptureWorker`).
+6.  Rebuild the project.
 
----
+## Troubleshooting
 
-## Testing
+-   **Build Error with JavaMail**: Ensure the `packagingOptions` in `app/build.gradle.kts` correctly excludes the conflicting `META-INF` files.
+-   **Email Not Sending**:
+    -   Double-check your SMTP host, port, username, and password.
+    -   Ensure your email provider (like Gmail) is not blocking the login attempt. Using an App Password is the most common solution.
+    -   Check the Logcat in Android Studio for detailed error messages from the `EmailAlertWorker`.
+-   **Cannot Uninstall App**: If you have enabled the Device Administrator, you must deactivate it before you can uninstall SecureSnap. Go to `Settings -> Advanced -> Uninstall Helper` in the app, which will take you to the correct system setting to deactivate it.
 
-You can run the provided tests to verify functionality.
-
--   **Unit Tests**: Run from the command line or Android Studio. These test the ViewModels and do not require a device.
-    ```bash
-    ./gradlew testDebugUnitTest
-    ```
--   **Instrumentation Tests**: These tests must run on a device or emulator.
-    ```bash
-    ./gradlew connectedDebugAndroidTest
-    ```
-
----
-
-## Important: Uninstalling the App
-
-Because SecureSnap is a Device Administrator, you **cannot** uninstall it directly. You must first deactivate its admin privileges.
-
-1.  Go to your phone's **Settings -> Security -> Device admin apps**.
-2.  Find **SecureSnap** in the list and tap on it.
-3.  Select **"Deactivate"**.
-4.  You can now uninstall the app as you normally would.
-
----
-
-## License
+## ⚖️ License
 
 This project is licensed under the Apache 2.0 License. See the [LICENSE](LICENSE) file for details.
-
-This is an original work. It does not contain any copyrighted code or assets from any other application. All branding, code, and resources were created from scratch for this project.

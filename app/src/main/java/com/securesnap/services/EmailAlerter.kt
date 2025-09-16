@@ -1,27 +1,14 @@
-// Copyright 2024 Jules
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//     http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS-IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-
 package com.securesnap.services
 
 import android.util.Log
 import com.securesnap.data.models.CaptureEvent
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.io.File
+import java.io.ByteArrayInputStream
+import java.io.InputStream
+import java.io.OutputStream
+import java.security.Security
 import java.util.Properties
 import javax.activation.DataHandler
-import javax.activation.FileDataSource
+import javax.activation.DataSource
 import javax.mail.Authenticator
 import javax.mail.Message
 import javax.mail.PasswordAuthentication
@@ -32,99 +19,106 @@ import javax.mail.internet.MimeBodyPart
 import javax.mail.internet.MimeMessage
 import javax.mail.internet.MimeMultipart
 
-/**
- * Handles the sending of email alerts via SMTP.
- */
 class EmailAlerter {
 
-    companion object {
-        private const val TAG = "EmailAlerter"
+    private val TAG = "EmailAlerter"
+
+    // Adding a custom SSL socket factory provider for broader compatibility
+    init {
+        Security.addProvider(JSSEProvider())
     }
 
-    /**
-     * Sends an email with the capture event details and photo attachment.
-     * This is a suspend function that performs network operations on the IO dispatcher.
-     */
-    suspend fun sendEmailAlert(
+    fun sendEmailWithAttachment(
+        smtpConfig: SmtpConfig,
         event: CaptureEvent,
-        smtpHost: String,
-        smtpPort: String,
-        smtpUser: String,
-        smtpPass: String,
-        recipient: String
-    ) = withContext(Dispatchers.IO) {
-        Log.d(TAG, "Preparing to send email alert to $recipient")
+        photoStream: InputStream
+    ) {
         val props = Properties().apply {
-            put("mail.smtp.host", smtpHost)
-            put("mail.smtp.port", smtpPort)
+            put("mail.smtp.host", smtpConfig.host)
+            put("mail.smtp.socketFactory.port", smtpConfig.port)
+            put("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory")
             put("mail.smtp.auth", "true")
-            put("mail.smtp.starttls.enable", "true") // Use STARTTLS
+            put("mail.smtp.port", smtpConfig.port)
         }
 
         val session = Session.getInstance(props, object : Authenticator() {
             override fun getPasswordAuthentication(): PasswordAuthentication {
-                return PasswordAuthentication(smtpUser, smtpPass)
+                return PasswordAuthentication(smtpConfig.username, smtpConfig.password)
             }
         })
 
         try {
-            val message = MimeMessage(session).apply {
-                from = InternetAddress(smtpUser)
-                addRecipient(Message.RecipientType.TO, InternetAddress(recipient))
-                subject = "SecureSnap Intruder Alert!"
-            }
+            val message = MimeMessage(session)
+            message.setFrom(InternetAddress(smtpConfig.username))
+            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(smtpConfig.recipientEmail))
+            message.subject = "SecureSnap Alert: Intruder Detected on Device"
 
-            // Create the email body
+            // Body
             val multipart = MimeMultipart()
-
-            // Body text part
             val textBodyPart = MimeBodyPart()
-            textBodyPart.setText(buildEmailBody(event), "utf-8", "html")
+            textBodyPart.setText(buildEmailBody(event))
             multipart.addBodyPart(textBodyPart)
 
-            // Attachment part
-            val photoFile = File(event.photoPath)
-            if (photoFile.exists()) {
-                val attachmentBodyPart = MimeBodyPart()
-                val source = FileDataSource(photoFile)
-                attachmentBodyPart.dataHandler = DataHandler(source)
-                attachmentBodyPart.fileName = photoFile.name
-                multipart.addBodyPart(attachmentBodyPart)
-            } else {
-                Log.w(TAG, "Photo file not found at ${event.photoPath}, sending email without attachment.")
-            }
+            // Attachment
+            val attachmentBodyPart = MimeBodyPart()
+            val dataSource = InputStreamDataSource(photoStream, "image/jpeg")
+            attachmentBodyPart.dataHandler = DataHandler(dataSource)
+            attachmentBodyPart.fileName = "intruder_photo.jpg"
+            multipart.addBodyPart(attachmentBodyPart)
 
             message.setContent(multipart)
 
             Log.d(TAG, "Sending email...")
             Transport.send(message)
-            Log.i(TAG, "Email sent successfully.")
+            Log.d(TAG, "Email sent successfully.")
 
         } catch (e: Exception) {
             Log.e(TAG, "Failed to send email", e)
-            // Re-throw or handle the exception as needed
-            throw e
+            throw e // Re-throw to let the worker handle the failure
         }
     }
 
     private fun buildEmailBody(event: CaptureEvent): String {
         return """
-            <html>
-            <body>
-                <h1>Intruder Detected!</h1>
-                <p>An intruder attempt was detected on your device.</p>
-                <h3>Event Details:</h3>
-                <ul>
-                    <li><b>Time:</b> ${event.timestamp}</li>
-                    <li><b>Location:</b> ${
-            if (event.latitude != null) "${event.latitude}, ${event.longitude}" else "Not available"
-        }</li>
-                    <li><b>Battery:</b> ${event.batteryLevel}%</li>
-                    <li><b>Network:</b> ${event.networkType}</li>
-                </ul>
-                <p>A photo of the intruder is attached.</p>
-            </body>
-            </html>
+            An intruder attempt was detected on your device.
+
+            Event Details:
+            - Timestamp: ${event.timestamp}
+            - Location: ${event.latitude}, ${event.longitude}
+            - Battery: ${event.batteryLevel}%
+            - Network: ${event.networkStatus}
+
+            A photo of the intruder is attached to this email.
         """.trimIndent()
+    }
+
+    data class SmtpConfig(
+        val host: String,
+        val port: String,
+        val username: String,
+        val password: String, // TODO: Use Keystore to decrypt this before use
+        val recipientEmail: String
+    )
+
+    // Helper class for javax.activation.DataSource from an InputStream
+    private class InputStreamDataSource(private val inputStream: InputStream, private val type: String) : DataSource {
+        override fun getInputStream(): InputStream = inputStream
+        override fun getOutputStream(): OutputStream = throw UnsupportedOperationException("Not supported")
+        override fun getContentType(): String = type
+        override fun getName(): String = "InputStreamDataSource"
+    }
+}
+
+// Custom SSL provider to fix issues on some Android versions
+private class JSSEProvider : java.security.Provider(
+    "HarmonyJSSE",
+    1.0,
+    "Harmony JSSE Provider"
+) {
+    init {
+        put("SSLContext.TLS", "org.apache.harmony.xnet.provider.jsse.SSLContextImpl")
+        put("Alg.Alias.SSLContext.TLSv1", "TLS")
+        put("KeyManagerFactory.X509", "org.apache.harmony.xnet.provider.jsse.KeyManagerFactoryImpl")
+        put("TrustManagerFactory.X509", "org.apache.harmony.xnet.provider.jsse.TrustManagerFactoryImpl")
     }
 }

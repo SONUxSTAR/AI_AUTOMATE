@@ -1,144 +1,94 @@
-// Copyright 2024 Jules
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//     http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS-IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-
 package com.securesnap.workers
 
-import android.Manifest
-import android.app.Notification
 import android.content.Context
-import android.content.pm.PackageManager
+import android.content.Intent
+import android.content.IntentFilter
 import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.os.BatteryManager
 import android.util.Log
-import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationCompat
 import androidx.work.CoroutineWorker
-import androidx.work.ForegroundInfo
+import androidx.work.Data
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.securesnap.R
-import com.securesnap.SecureSnapApp
 import com.securesnap.data.models.CaptureEvent
-import com.securesnap.domain.CameraService
-import com.securesnap.domain.CaptureEventRepository
-import com.securesnap.domain.LocationService
+import com.securesnap.data.repository.CaptureEventRepositoryImpl
+import com.securesnap.data.db.AppDatabase
+import com.securesnap.domain.CameraFacing
 import com.securesnap.services.CameraServiceImpl
 import com.securesnap.services.LocationServiceImpl
+import com.securesnap.util.SecureStorageManager
+import com.securesnap.util.SharedPreferenceManager
 import java.util.Date
+import java.util.UUID
 
 class CaptureWorker(
     private val appContext: Context,
     workerParams: WorkerParameters
 ) : CoroutineWorker(appContext, workerParams) {
 
-    // Manually getting the repository from the Application class
-    private val eventRepository: CaptureEventRepository by lazy {
-        (appContext as SecureSnapApp).repository
-    }
-    // Instantiate the services
-    private val cameraService: CameraService = CameraServiceImpl(appContext)
-    private val locationService: LocationService = LocationServiceImpl(appContext)
+    private val TAG = "CaptureWorker"
 
+    // Poor man's dependency injection
+    private val db by lazy { AppDatabase.getDatabase(appContext) }
+    private val secureStorage by lazy { SecureStorageManager(appContext) }
+    private val eventRepository by lazy { CaptureEventRepositoryImpl(db.captureEventDao(), secureStorage) }
+    private val cameraService by lazy { CameraServiceImpl(appContext) }
+    private val locationService by lazy { LocationServiceImpl(appContext) }
+    private val preferenceManager by lazy { SharedPreferenceManager(appContext) }
 
     override suspend fun doWork(): Result {
         Log.d(TAG, "CaptureWorker started.")
 
-        if (ActivityCompat.checkSelfPermission(appContext, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
-            Log.e(TAG, "Camera permission not granted. Cannot proceed.")
-            return Result.failure()
-        }
-
-        val foregroundInfo = createForegroundInfo("Capturing intruder data...")
-        setForeground(foregroundInfo)
-
         try {
-            // 1. Capture Photo
-            val photoFile = cameraService.takePhoto(CameraService.CameraSelector.FRONT)
-            if (photoFile == null) {
+            // 1. Get Device Status
+            val batteryLevel = getBatteryLevel()
+            val networkStatus = getNetworkStatus()
+            Log.d(TAG, "Device status: Battery=$batteryLevel%, Network=$networkStatus")
+
+            // 2. Get Location
+            val location = locationService.getLastKnownLocation()
+            Log.d(TAG, "Location: ${location?.latitude}, ${location?.longitude}")
+
+            // 3. Take Photo
+            val photoFileName = "IMG_${UUID.randomUUID()}.jpg"
+            val encryptedFile = secureStorage.getEncryptedFile(photoFileName)
+
+            val cameraToUse = if (preferenceManager.getString(SharedPreferenceManager.KEY_CAMERA_SELECT, "front") == "front") {
+                CameraFacing.FRONT
+            } else {
+                CameraFacing.BACK
+            }
+
+            val success = encryptedFile.openFileOutput().use { outputStream ->
+                cameraService.takePhoto(cameraToUse, outputStream)
+            }
+
+            if (!success) {
                 Log.e(TAG, "Failed to capture photo.")
                 return Result.failure()
             }
-            Log.d(TAG, "Photo captured successfully at ${photoFile.absolutePath}")
+            Log.d(TAG, "Photo captured and saved to $photoFileName")
 
-            // 2. Fetch Location
-            val location = locationService.getLastKnownLocation()
-            Log.d(TAG, "Location fetched: ${location?.latitude}, ${location?.longitude}")
-
-            // 3. Get Device Status
-            val batteryLevel = getBatteryLevel()
-            val networkType = getNetworkType()
-
-            // 4. Create CaptureEvent
+            // 4. Save Event to Database
             val event = CaptureEvent(
                 timestamp = Date(),
-                photoPath = photoFile.absolutePath,
+                photoPath = photoFileName,
                 latitude = location?.latitude,
                 longitude = location?.longitude,
                 batteryLevel = batteryLevel,
-                networkType = networkType
+                networkStatus = networkStatus
             )
+            val eventId = eventRepository.addEvent(event)
+            Log.d(TAG, "Event saved to database with ID: $eventId")
 
-            // 5. Save to Database
-            eventRepository.insertEvent(event)
-            Log.d(TAG, "Event saved to database.")
-
-            // 6. Trigger Alerting mechanism
-            sendAlerts(event)
-
-            // Update notification to show success
-            val successNotification = createNotification("Intruder event captured and alert sent.")
-            notificationManager.notify(NOTIFICATION_ID, successNotification)
-
+            // 5. Trigger Alert Worker
+            scheduleEmailAlert(eventId)
 
             return Result.success()
-
         } catch (e: Exception) {
-            Log.e(TAG, "Error during capture work", e)
-            val failureNotification = createNotification("Failed to capture intruder event.")
-            notificationManager.notify(NOTIFICATION_ID, failureNotification)
+            Log.e(TAG, "Error in CaptureWorker", e)
             return Result.failure()
-        }
-    }
-
-    private suspend fun sendAlerts(event: CaptureEvent) {
-        val prefs = SharedPreferenceManager(appContext)
-        if (prefs.isEmailAlertEnabled) {
-            val secureStorage = SecureStorageManager(appContext)
-            val password = secureStorage.get(SecureStorageManager.KEY_SMTP_PASSWORD)
-
-            if (password.isNullOrBlank() || prefs.smtpHost.isBlank() || prefs.recipientEmail.isBlank()) {
-                Log.w(TAG, "SMTP settings are incomplete. Skipping email alert.")
-                return
-            }
-
-            val alerter = EmailAlerter()
-            try {
-                setForeground(createForegroundInfo("Sending email alert..."))
-                alerter.sendEmailAlert(
-                    event = event,
-                    smtpHost = prefs.smtpHost,
-                    smtpPort = prefs.smtpPort,
-                    smtpUser = prefs.smtpUser,
-                    smtpPass = password,
-                    recipient = prefs.recipientEmail
-                )
-                Log.i(TAG, "Email alert task completed.")
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to send email alert.", e)
-                // We don't fail the whole worker if the alert fails,
-                // as the capture itself was successful.
-            }
         }
     }
 
@@ -147,38 +97,20 @@ class CaptureWorker(
         return batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
     }
 
-    private fun getNetworkType(): String {
-        val connectivityManager = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = connectivityManager.activeNetwork ?: return "NONE"
-        val capabilities = connectivityManager.getNetworkCapabilities(network) ?: return "UNKNOWN"
-
+    private fun getNetworkStatus(): String {
+        val cm = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val activeNetwork = cm.activeNetworkInfo
         return when {
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "WIFI"
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "MOBILE"
-            capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ETHERNET"
-            else -> "UNKNOWN"
+            activeNetwork?.isConnected == true -> activeNetwork.typeName
+            else -> "Not Connected"
         }
     }
 
-    private fun createForegroundInfo(contentText: String): ForegroundInfo {
-        val notification = createNotification(contentText)
-        return ForegroundInfo(NOTIFICATION_ID, notification)
-    }
-
-    private fun createNotification(contentText: String): Notification {
-        return NotificationCompat.Builder(appContext, SecureSnapApp.CHANNEL_ID)
-            .setContentTitle("SecureSnap Active")
-            .setContentText(contentText)
-            .setSmallIcon(R.drawable.ic_placeholder_logo)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
+    private fun scheduleEmailAlert(eventId: Long) {
+        val emailWorkRequest = OneTimeWorkRequestBuilder<EmailAlertWorker>()
+            .setInputData(Data.Builder().putLong("EVENT_ID", eventId).build())
             .build()
-    }
-
-    private val notificationManager =
-        appContext.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-
-    companion object {
-        private const val TAG = "CaptureWorker"
-        private const val NOTIFICATION_ID = 101
+        WorkManager.getInstance(appContext).enqueue(emailWorkRequest)
+        Log.d(TAG, "EmailAlertWorker scheduled for event ID: $eventId")
     }
 }

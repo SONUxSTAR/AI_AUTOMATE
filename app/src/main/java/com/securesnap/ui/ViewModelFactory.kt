@@ -1,44 +1,22 @@
-// Copyright 2024 Jules
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//     http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS-IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-
 package com.securesnap.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.securesnap.domain.CaptureEventRepository
+import com.securesnap.ui.events.EventDetailViewModel
 import com.securesnap.ui.home.HomeViewModel
 
-/**
- * A generic ViewModelFactory for creating ViewModel instances with dependencies.
- * This is a common pattern for manual dependency injection.
- *
- * @param repository The repository dependency required by the ViewModels.
- */
-@Suppress("UNCHECKED_CAST")
-class ViewModelFactory(
-    private val repository: CaptureEventRepository
-) : ViewModelProvider.Factory {
+class ViewModelFactory(private val repository: CaptureEventRepository) : ViewModelProvider.Factory {
 
+    @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when {
             modelClass.isAssignableFrom(HomeViewModel::class.java) -> {
                 HomeViewModel(repository) as T
             }
-            // Add other ViewModels here as the app grows
-            // modelClass.isAssignableFrom(EventDetailViewModel::class.java) -> {
-            //     EventDetailViewModel(repository) as T
-            // }
+            modelClass.isAssignableFrom(EventDetailViewModel::class.java) -> {
+                EventDetailViewModel(repository) as T
+            }
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }

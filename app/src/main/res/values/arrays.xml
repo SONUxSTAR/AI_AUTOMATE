@@ -1,27 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Copyright 2024 Jules
-
-    Licensed under the Apache License, Version 2.0 (the "License");
-    you may not use this file except in compliance with the License.
-    You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-    Unless required by applicable law or agreed to in writing, software
-    distributed under the License is distributed on an "AS-IS" BASIS,
-    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-    See the License for the specific language governing permissions and
-    limitations under the License.
--->
 <resources>
-    <string-array name="camera_options_entries">
+    <!-- Unlock Attempts -->
+    <string-array name="pref_unlock_attempts_entries">
+        <item>After 1 wrong attempt</item>
+        <item>After 2 wrong attempts</item>
+        <item>After 3 wrong attempts</item>
+    </string-array>
+    <string-array name="pref_unlock_attempts_values">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
+    <!-- Camera Select -->
+    <string-array name="pref_camera_select_entries">
         <item>Front Camera</item>
         <item>Back Camera</item>
     </string-array>
+    <string-array name="pref_camera_select_values">
+        <item>front</item>
+        <item>back</item>
+    </string-array>
 
-    <string-array name="camera_options_values">
-        <item>FRONT</item>
-        <item>BACK</item>
+    <!-- Auto-delete -->
+    <string-array name="pref_auto_delete_entries">
+        <item>After 1 day</item>
+        <item>After 3 days</item>
+        <item>After 7 days</item>
+        <item>After 30 days</item>
+        <item>Never</item>
+    </string-array>
+    <string-array name="pref_auto_delete_values">
+        <item>1</item>
+        <item>3</item>
+        <item>7</item>
+        <item>30</item>
+        <item>-1</item>
     </string-array>
 </resources>

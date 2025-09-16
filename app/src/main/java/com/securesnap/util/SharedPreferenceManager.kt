@@ -1,44 +1,61 @@
-// Copyright 2024 Jules
-//
-// Licensed under the Apache License, Version 2.0 (the "License");
-// you may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//     http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS-IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
-
 package com.securesnap.util
 
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.preference.PreferenceManager
 
-/**
- * A utility class for easily accessing app settings from SharedPreferences.
- */
 class SharedPreferenceManager(context: Context) {
+
     private val prefs: SharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
 
-    val isServiceEnabled: Boolean
-        get() = prefs.getBoolean("pref_service_enabled", false)
+    companion object {
+        // General
+        const val KEY_APP_ENABLED = "pref_app_enabled"
 
-    val isEmailAlertEnabled: Boolean
-        get() = prefs.getBoolean("pref_email_alert_enabled", false)
+        // Trigger
+        const val KEY_UNLOCK_ATTEMPTS = "pref_unlock_attempts"
+        const val KEY_USE_APP_LOCK = "pref_use_app_lock"
 
-    val smtpHost: String
-        get() = prefs.getString("pref_smtp_host", "") ?: ""
+        // Capture
+        const val KEY_CAMERA_SELECT = "pref_camera_select"
+        const val KEY_PHOTO_COUNT = "pref_photo_count"
+        const val KEY_CAPTURE_DELAY = "pref_capture_delay"
 
-    val smtpPort: String
-        get() = prefs.getString("pref_smtp_port", "587") ?: "587"
+        // Storage
+        const val KEY_AUTO_DELETE_DAYS = "pref_auto_delete"
 
-    val smtpUser: String
-        get() = prefs.getString("pref_smtp_user", "") ?: ""
+        // SMTP
+        const val KEY_SMTP_HOST = "pref_smtp_host"
+        const val KEY_SMTP_PORT = "pref_smtp_port"
+        const val KEY_SMTP_USER = "pref_smtp_user"
+        const val KEY_SMTP_PASS = "pref_smtp_password"
+        const val KEY_SMTP_RECIPIENT = "pref_smtp_recipient"
 
-    val recipientEmail: String
-        get() = prefs.getString("pref_recipient_email", "") ?: ""
+        // Advanced
+        const val KEY_STEALTH_MODE = "pref_stealth_mode"
+    }
+
+    fun isAppEnabled(): Boolean = prefs.getBoolean(KEY_APP_ENABLED, false)
+
+    fun getUnlockAttempts(): Int = prefs.getString(KEY_UNLOCK_ATTEMPTS, "1")?.toIntOrNull() ?: 1
+
+    fun isStealthModeEnabled(): Boolean = prefs.getBoolean(KEY_STEALTH_MODE, false)
+
+    // Example of getting a value
+    fun getString(key: String, defaultValue: String? = null): String? {
+        return prefs.getString(key, defaultValue)
+    }
+
+    fun getInt(key: String, defaultValue: Int = 0): Int {
+        // Preference library often saves numbers as strings
+        return prefs.getString(key, defaultValue.toString())?.toIntOrNull() ?: defaultValue
+    }
+
+    fun registerOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun unregisterOnSharedPreferenceChangeListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
+    }
 }
