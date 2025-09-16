@@ -89,8 +89,13 @@
     <string name="action_deactivate">Deactivate</string>
 
     <!-- Notifications -->
-    <string name="notification_channel_name">Intruder Alerts</string>
-    <string name="notification_channel_description">Notifications for intruder detection events.</string>
+    <string name="notification_channel_name">System Security</string>
+    <string name="notification_channel_description">Notifications for background security tasks.</string>
+    <string name="notification_title">Device Security</string>
+    <string name="notification_text_running">Processing system event.</string>
+    <string name="notification_text_success">Event processed successfully.</string>
+    <string name="notification_text_failure">Failed to process system event.</string>
+    <string name="notification_text_sending_alert">Sending alert...</string>
     <string name="intruder_alert_title">Intruder Detected!</string>
     <string name="intruder_alert_text">SecureSnap captured an event at %s.</string>
 

@@ -24,6 +24,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // For JavaMail API
+        maven { url = uri("https://jitpack.io") }
     }
 }
 

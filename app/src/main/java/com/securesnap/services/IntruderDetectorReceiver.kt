@@ -55,10 +55,15 @@ class IntruderDetectorReceiver : DeviceAdminReceiver() {
      */
     override fun onPasswordFailed(context: Context, intent: Intent) {
         super.onPasswordFailed(context, intent)
-        Log.w(TAG, "A failed password attempt was detected.")
-        Toast.makeText(context, "Failed unlock attempt detected!", Toast.LENGTH_SHORT).show()
 
-        // TODO: Check from SharedPreferences if the service is actually enabled by the user.
+        // Check if the service is enabled in preferences before proceeding.
+        val prefs = com.securesnap.util.SharedPreferenceManager(context)
+        if (!prefs.isServiceEnabled) {
+            Log.d(TAG, "Service is disabled in settings, ignoring failed attempt.")
+            return
+        }
+
+        Log.w(TAG, "A failed password attempt was detected. Enqueuing capture work.")
 
         // Schedule the capture work using WorkManager to ensure it runs off the main thread
         // and can complete even if the app process is killed.

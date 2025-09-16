@@ -59,7 +59,7 @@ class CaptureWorker(
             return Result.failure()
         }
 
-        val foregroundInfo = createForegroundInfo("Capturing intruder data...")
+        val foregroundInfo = createForegroundInfo(appContext.getString(R.string.notification_text_running))
         setForeground(foregroundInfo)
 
         try {
@@ -97,7 +97,7 @@ class CaptureWorker(
             sendAlerts(event)
 
             // Update notification to show success
-            val successNotification = createNotification("Intruder event captured and alert sent.")
+            val successNotification = createNotification(appContext.getString(R.string.notification_text_success))
             notificationManager.notify(NOTIFICATION_ID, successNotification)
 
 
@@ -105,26 +105,26 @@ class CaptureWorker(
 
         } catch (e: Exception) {
             Log.e(TAG, "Error during capture work", e)
-            val failureNotification = createNotification("Failed to capture intruder event.")
+            val failureNotification = createNotification(appContext.getString(R.string.notification_text_failure))
             notificationManager.notify(NOTIFICATION_ID, failureNotification)
             return Result.failure()
         }
     }
 
     private suspend fun sendAlerts(event: CaptureEvent) {
-        val prefs = SharedPreferenceManager(appContext)
+        val prefs = com.securesnap.util.SharedPreferenceManager(appContext)
         if (prefs.isEmailAlertEnabled) {
-            val secureStorage = SecureStorageManager(appContext)
-            val password = secureStorage.get(SecureStorageManager.KEY_SMTP_PASSWORD)
+            val secureStorage = com.securesnap.util.SecureStorageManager(appContext)
+            val password = secureStorage.get(com.securesnap.util.SecureStorageManager.KEY_SMTP_PASSWORD)
 
             if (password.isNullOrBlank() || prefs.smtpHost.isBlank() || prefs.recipientEmail.isBlank()) {
                 Log.w(TAG, "SMTP settings are incomplete. Skipping email alert.")
                 return
             }
 
-            val alerter = EmailAlerter()
+            val alerter = com.securesnap.services.EmailAlerter()
             try {
-                setForeground(createForegroundInfo("Sending email alert..."))
+                setForeground(createForegroundInfo(appContext.getString(R.string.notification_text_sending_alert)))
                 alerter.sendEmailAlert(
                     event = event,
                     smtpHost = prefs.smtpHost,
@@ -167,7 +167,7 @@ class CaptureWorker(
 
     private fun createNotification(contentText: String): Notification {
         return NotificationCompat.Builder(appContext, SecureSnapApp.CHANNEL_ID)
-            .setContentTitle("SecureSnap Active")
+            .setContentTitle(appContext.getString(R.string.notification_title))
             .setContentText(contentText)
             .setSmallIcon(R.drawable.ic_placeholder_logo)
             .setPriority(NotificationCompat.PRIORITY_LOW)
